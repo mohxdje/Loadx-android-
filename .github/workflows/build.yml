@@ -14,17 +14,19 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP Project
+            - name: Extract LOADX Project
         run: |
           mkdir -p project
-          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
 
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP file not found"
+          if [ ! -f "loadx.zip" ]; then
+            echo "ERROR: loadx.zip not found!"
             exit 1
           fi
 
-          unzip -o "$ZIP_FILE" -d project
+          unzip -o loadx.zip -d project
+
+          echo "LOADX project extracted successfully!"
+          ls -la project
 
       - name: Setup Java
         uses: actions/setup-java@v4
