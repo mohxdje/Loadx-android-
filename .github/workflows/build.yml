@@ -1,0 +1,51 @@
+name: Build LOADX APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP Project
+        run: |
+          mkdir -p project
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP file not found!"
+            exit 1
+          fi
+          unzip -o "$ZIP_FILE" -d project
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android Licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Build APK
+        run: |
+          chmod +x $(find project -name gradlew | head -n 1)
+          GRADLEW=$(find project -name gradlew | head -n 1)
+          cd "$(dirname "$GRADLEW")"
+          ./gradlew assembleDebug
+
+      - name: Upload LOADX APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LOADX-APK
+          path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
