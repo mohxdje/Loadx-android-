@@ -49,7 +49,7 @@ jobs:
 
           echo "GRADLEW=$GRADLEW" >> $GITHUB_ENV
 
-      - name: Build Debug APK
+            - name: Build Debug APK
         run: |
           chmod +x "$GRADLEW"
           cd "$(dirname "$GRADLEW")"
